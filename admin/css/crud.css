@@ -97,6 +97,7 @@ body {
 }
 
 .usuario-avatar-imagen[hidden] { display: none; }
+.usuario-avatar-iniciales[hidden] { display: none; }
 
 .usuario-identidad {
     min-width: 0;
@@ -403,6 +404,7 @@ body {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.65rem;
     align-items: center;
+    padding-bottom: 5px;
 }
 
 .fila-opcion input {

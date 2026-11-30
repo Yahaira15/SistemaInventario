@@ -26,7 +26,7 @@ if ($idEncabezado > 0) {
             <span>Administrador</span>
         </span>
         <span class="usuario-avatar" aria-hidden="true">
-            <span><?= htmlspecialchars($inicialesEncabezado, ENT_QUOTES, 'UTF-8') ?></span>
+            <span class="usuario-avatar-iniciales" <?= $imagenEncabezado ? 'hidden' : '' ?>><?= htmlspecialchars($inicialesEncabezado, ENT_QUOTES, 'UTF-8') ?></span>
             <?php if ($imagenEncabezado): ?>
                 <img src="/sistemaInventario/admin/usuarios/imagen.php?usuario=<?= $idEncabezado ?>" alt="" class="usuario-avatar-imagen">
             <?php endif; ?>

@@ -1,4 +1,14 @@
 .selector-area-producto { position: relative; min-width: 0; }
+.selector-area-producto li.fila-area-desplegable { display: flex; align-items: stretch; padding: 0; cursor: default; }
+.nombre-area-seleccionable { flex: 1; padding: 11px 14px; cursor: pointer; font-weight: 600; }
+.nombre-area-seleccionable:hover, .nombre-area-seleccionable.activa { background: #fff0f0; }
+.selector-area-producto .desplegar-subareas { flex: 0 0 42px; border: 0; border-left: 1px solid #e2e8f0; background: #f1f5f9; color: #334155; cursor: pointer; padding: 8px; font-size: 18px; }
+.selector-area-producto .desplegar-subareas:focus-visible { outline: 2px solid #334155; outline-offset: -2px; }
+.nombre-area-seleccionable.area-no-seleccionable { color: #64748b; cursor: default; }
+.selector-area-producto li.encabezado-grupo-area,
+.selector-area-producto li.encabezado-grupo-area:hover { background: #f1f5f9; color: #475569; font-size: .8rem; font-weight: 700; padding: 8px 14px; cursor: default; border-top: 1px solid #e2e8f0; }
+.selector-area-producto li.opcion-subarea { padding-left: 30px; }
+.selector-area-producto li.opcion-area-principal { color: #64748b; font-size: .9rem; }
 .control-area-producto { display: flex; gap: 4px; }
 .control-area-producto input { flex: 1; min-width: 0; width: 100%; }
 .control-area-producto button { flex-shrink: 0; padding: 8px 12px; border: 1px solid var(--borde); border-radius: 8px; background: var(--blanco); color: var(--rojo-oscuro); cursor: pointer; }

@@ -113,7 +113,8 @@ if (!in_array($rolFiltro, ['', 'FUNCIONARIO', 'ADMINISTRADOR'], true)) {
 
 // Obtiene de la tabla de áreas las opciones del formulario y del filtro.
 $consultaAreasFormulario = $conexion->prepare(
-    'SELECT id_area, nombre
+    'SELECT id_area, nombre, nombre_corto, id_area_padre,
+        (SELECT nombre FROM areas padre WHERE padre.id_area=areas_catalogo.id_area_padre) AS principal
      FROM areas_catalogo
      WHERE estado = "ACTIVO"
         OR id_area = :area_actual
@@ -364,6 +365,9 @@ if ($rolFiltro !== '') {
                                             <?php foreach ($areasFormulario as $area): ?>
                                                 <option
                                                     value="<?= (int) $area['id_area'] ?>"
+                                                    data-nombre="<?= htmlspecialchars($area['nombre_corto'], ENT_QUOTES, 'UTF-8') ?>"
+                                                    data-padre="<?= (int)($area['id_area_padre'] ?? 0) ?>"
+                                                    data-principal="<?= htmlspecialchars($area['principal'] ?? $area['nombre_corto'], ENT_QUOTES, 'UTF-8') ?>"
                                                     <?= (int) ($datosFormulario['id_area'] ?? 0) === (int) $area['id_area']
                                                         ? 'selected'
                                                         : '' ?>
