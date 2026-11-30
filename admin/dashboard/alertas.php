@@ -21,7 +21,7 @@ function reglasAlertasDashboard(): array
         'clasificacion' => [
             'titulo' => 'Sin área o categoría',
             'descripcion' => 'Productos sin una referencia existente de área o categoría.',
-            'condicion' => 'NOT EXISTS (SELECT 1 FROM areas a WHERE a.id_area = p.id_area)
+            'condicion' => 'NOT EXISTS (SELECT 1 FROM areas_catalogo a WHERE a.id_area = p.id_area)
                 OR NOT EXISTS (SELECT 1 FROM categorias c WHERE c.id_categoria = p.id_categoria)',
         ],
         'atributos' => [
@@ -74,7 +74,7 @@ function consultarAlertasDashboard(PDO $db, array $entrada): array
             "SELECT p.id_producto, p.descripcion, c.nombre AS categoria, a.nombre AS area
              FROM productos p
              LEFT JOIN categorias c ON c.id_categoria = p.id_categoria
-             LEFT JOIN areas a ON a.id_area = p.id_area
+             LEFT JOIN areas_catalogo a ON a.id_area = p.id_area
              WHERE p.estado = 'ACTIVO' AND (" . $reglas[$seleccion]['condicion'] . ")
              ORDER BY p.id_producto DESC LIMIT 10 OFFSET $offset"
         )->fetchAll();

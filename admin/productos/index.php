@@ -112,7 +112,7 @@ if (!in_array($estadoFiltro, ['', 'ACTIVO', 'INACTIVO'], true)) {
 // Obtiene de la tabla de áreas las opciones del formulario y del filtro.
 $consultaAreasFormulario = $conexion->prepare(
     'SELECT id_area, nombre
-     FROM areas
+     FROM areas_catalogo
      WHERE estado = "ACTIVO"
         OR id_area = :area_actual
      ORDER BY nombre ASC'

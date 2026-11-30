@@ -20,7 +20,7 @@ function consultarResumenDashboard(PDO $db, array $entrada = []): array
 
     $areas = $db->query(
         "SELECT a.id_area, a.nombre, COUNT(p.id_producto) AS total
-         FROM areas a LEFT JOIN productos p
+         FROM areas_catalogo a LEFT JOIN productos p
            ON p.id_area = a.id_area AND p.estado = 'ACTIVO'
          GROUP BY a.id_area, a.nombre
          ORDER BY total DESC, a.nombre ASC"

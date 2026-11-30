@@ -62,7 +62,7 @@ $idEditar = filter_input(INPUT_GET, 'editar', FILTER_VALIDATE_INT);
 
 if ($idEditar !== null && $idEditar !== false) {
     $consultaAreaEditar = $conexion->prepare(
-        'SELECT id_area, nombre, estado
+        'SELECT id_area, nombre, estado, id_area_padre
          FROM areas
          WHERE id_area = :id_area
          LIMIT 1'
@@ -73,6 +73,10 @@ if ($idEditar !== null && $idEditar !== false) {
     if (!$areaEditar) {
         http_response_code(404);
         exit('Area no encontrada.');
+    }
+    if ($areaEditar['id_area_padre'] !== null) {
+        header('Location: ' . '/sistemaInventario/administracion/areas?' . http_build_query(array_replace(contextoListado('areas', $_GET), ['editar'=>(int)$areaEditar['id_area_padre']])));
+        exit;
     }
 }
 
@@ -127,8 +131,8 @@ if ($condiciones !== []) {
 
 // Cuenta todas las áreas que cumplen la búsqueda y los filtros.
 $sqlTotal = '
-    SELECT COUNT(*)
-    FROM areas
+    SELECT COUNT(DISTINCT COALESCE(id_area_padre, id_area))
+    FROM areas_catalogo
 ' . $whereSql;
 
 $consultaTotal = $conexion->prepare($sqlTotal);
@@ -145,9 +149,11 @@ $offset = ($paginaActual - 1) * $porPagina;
 
 // Obtiene solamente las áreas correspondientes a la página actual.
 $sqlArea = '
-    SELECT id_area, nombre, estado
+    SELECT id_area, nombre, estado, id_area_padre
     FROM areas
-' . $whereSql . '
+    WHERE id_area IN (
+        SELECT COALESCE(id_area_padre, id_area) FROM areas_catalogo
+' . $whereSql . ')
     ORDER BY nombre ASC, id_area DESC
     LIMIT :limite OFFSET :offset
 ';
@@ -167,10 +173,25 @@ $consulta->bindValue(':offset', $offset, PDO::PARAM_INT);
 $consulta->execute();
 
 $areas = $consulta->fetchAll();
+$subareasPorArea = [];
+if ($areas) {
+    $idsPrincipales = array_column($areas, 'id_area');
+    $qSubareasListado = $conexion->prepare('SELECT id_area,id_area_padre,nombre,estado FROM areas WHERE id_area_padre IN (' . implode(',', array_fill(0, count($idsPrincipales), '?')) . ') ORDER BY nombre,id_area');
+    $qSubareasListado->execute($idsPrincipales);
+    foreach ($qSubareasListado->fetchAll() as $subareaListado) $subareasPorArea[$subareaListado['id_area_padre']][] = $subareaListado;
+}
 $estaEditando = $areaEditar !== null;
 require_once __DIR__ . '/../../auth/formularios.php';
 $datosRecuperados = recuperarFormulario('areas', (int) ($areaEditar['id_area'] ?? 0), []);
 $datosFormulario = array_replace($areaEditar ?? [], $datosRecuperados);
+$subareasFormulario = [];
+if ($areaEditar) {
+    $qSubareas = $conexion->prepare('SELECT id_area AS id,nombre,estado FROM areas WHERE id_area_padre=? ORDER BY id_area');
+    $qSubareas->execute([$areaEditar['id_area']]);
+    $subareasFormulario = $qSubareas->fetchAll();
+}
+if (isset($datosRecuperados['subareas']) && is_array($datosRecuperados['subareas'])) $subareasFormulario = $datosRecuperados['subareas'];
+if (!$subareasFormulario) $subareasFormulario = [['id'=>'','nombre'=>'','estado'=>'ACTIVO']];
 $formularioVisible = $estaEditando || isset($_GET['crear']);
 $seccionActiva = 'areas';
 $hayFiltros = $buscar !== '' || $estadoFiltro !== '';
@@ -197,6 +218,7 @@ if ($estadoFiltro !== '') {
     <title>Áreas | Sistema de Inventario</title>
     <link rel="stylesheet" href="/sistemaInventario/admin/styles.css">
     <link rel="stylesheet" href="/sistemaInventario/admin/css/crud.css">
+    <link rel="stylesheet" href="/sistemaInventario/admin/areas/formulario.css">
 </head>
 <body>
     <div class="estructura-admin">
@@ -240,27 +262,43 @@ if ($estadoFiltro !== '') {
                             <div class="container">
                                 <div class="columna-formulario">
                                     <div class="campo-formulario">
-                                        <label for="nombre-area">Nombre del área</label>
+                                        <label for="nombre-area">Nombre del área principal</label>
                                         <input type="text" id="nombre-area" name="nombre" minlength="2" maxlength="80"
                                             autocomplete="organization"
                                             value="<?= htmlspecialchars($datosFormulario['nombre'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
                                     </div>
+
+                                    <?php if ($estaEditando): ?>
+                                        <div class="campo-formulario">
+                                            <label for="estado">Estado</label>
+                                            <select name="estado" id="estado" required>
+                                                <option value="ACTIVO" <?= $datosFormulario['estado'] === 'ACTIVO' ? 'selected' : '' ?>>Activo</option>
+                                                <option value="INACTIVO" <?= $datosFormulario['estado'] === 'INACTIVO' ? 'selected' : '' ?>>Inactivo</option>
+                                            </select>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
                             
 
-                            <?php if ($estaEditando): ?>
-                                <div class="columna-formulario">
-                                    <div class="campo-formulario">
-                                        <label for="estado">Estado</label>
-                                        <select name="estado" id="estado" required>
-                                            <option value="ACTIVO" <?= $datosFormulario['estado'] === 'ACTIVO' ? 'selected' : '' ?>>Activo</option>
-                                            <option value="INACTIVO" <?= $datosFormulario['estado'] === 'INACTIVO' ? 'selected' : '' ?>>Inactivo</option>
-                                        </select>
+                            <div class="columna-formulario grupo-subareas">
+                                <div class="campo-formulario">
+                                    <label for="subarea-0">Subáreas</label>
+                                    <div id="lista-subareas">
+                                        <?php foreach ($subareasFormulario as $indice => $subarea): ?>
+                                            <div class="fila-opcion fila-subarea">
+                                                <input type="hidden" name="subareas[<?= $indice ?>][id]" value="<?= (int)($subarea['id'] ?? 0) ?: '' ?>">
+                                                <input id="subarea-<?= $indice ?>" name="subareas[<?= $indice ?>][nombre]" type="text" aria-label="Nombre de la subárea <?= $indice + 1 ?>" placeholder="Ejemplo: Soldadura" minlength="2" maxlength="80" value="<?= htmlspecialchars($subarea['nombre'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                                <input type="hidden" name="subareas[<?= $indice ?>][estado]" value="<?= htmlspecialchars($subarea['estado'] ?? 'ACTIVO', ENT_QUOTES, 'UTF-8') ?>">
+                                                <button type="button" class="boton secundario quitar-subarea">Quitar</button>
+                                            </div>
+                                        <?php endforeach; ?>
                                     </div>
+                                    <button type="button" class="boton opciones" id="agregar-subarea">+ Agregar</button>
+                                    <span class="visualmente-oculto" id="estado-subareas" role="status" aria-live="polite"></span>
                                 </div>
-                            <?php endif; ?>
                             </div>
-
+                            </div>
+                            <input type="hidden" name="subareas_completas" value="1">
                             <div class="container">
                                 <div class="acciones-formulario">
                                     <button class="boton primario" type="submit">Guardar área</button>
@@ -278,11 +316,11 @@ if ($estadoFiltro !== '') {
                     <section class="tarjeta tabla-crud tabla-areas">
                         <div class="contenedor-desplegable encabezado-listado-areas">
                             <div class="titulo-tarjeta">
-                                <h2>Áreas registradas</h2>
-                                <p>Consulta, edita, activa o desactiva áreas</p> 
+                                <h2>Áreas y subáreas registradas</h2>
+                                <p>Organiza las subáreas dentro de su área principal. Busca por cualquiera de sus nombres.</p>
                                 <span class="contador">   
                                 <?= $totalAreas ?>
-                                <?= $hayFiltros ? 'resultados' : 'registrados' ?>
+                                <?= $hayFiltros ? 'áreas principales encontradas' : 'áreas principales' ?>
                                 </span>
                             </div>
                             
@@ -304,7 +342,7 @@ if ($estadoFiltro !== '') {
 
                                 <label class="visualmente-oculto" for="buscar">Buscar</label>
 
-                                <input type="serach" name="buscar" id="buscar"  maxlength="100"
+                                <input type="search" name="buscar" id="buscar"  maxlength="100"
                                 placeholder="Buscar nombre del área"
                                 value="<?= htmlspecialchars($buscar, ENT_QUOTES, 'UTF-8') ?>">
 
@@ -330,7 +368,7 @@ if ($estadoFiltro !== '') {
                                 <button type="submit" class="boton primario">Buscar</button>
                                 
                                 <?php if ($buscar !== '' || $estadoFiltro !== ''): ?>
-                                    <a href="/sistemaInventario/administracion/areas" class="boton secundario">limpiar</a>
+                                    <a href="/sistemaInventario/administracion/areas" class="boton secundario">Limpiar</a>
                                 <?php endif; ?>
                             </form>
                         </div>
@@ -363,7 +401,26 @@ if ($estadoFiltro !== '') {
                                     <tbody>
                                         <?php foreach ($areas as $area): ?>
                                             <tr>
-                                                <td><?= htmlspecialchars($area['nombre'], ENT_QUOTES, 'UTF-8') ?></td>
+                                                <td>
+                                                    <strong><?= htmlspecialchars($area['nombre'], ENT_QUOTES, 'UTF-8') ?></strong>
+                                                    <?php $subareasGrupo = $subareasPorArea[$area['id_area']] ?? []; ?>
+                                                    <?php if ($subareasGrupo): ?>
+                                                        <details class="subareas-desplegables" <?= $hayFiltros ? 'open' : '' ?>>
+                                                            <summary><?= count($subareasGrupo) ?> <?= count($subareasGrupo) === 1 ? 'subárea' : 'subáreas' ?></summary>
+                                                            <ul>
+                                                                <?php foreach ($subareasGrupo as $subareaGrupo): ?>
+                                                                    <li>
+                                                                        <span><?= htmlspecialchars($subareaGrupo['nombre'], ENT_QUOTES, 'UTF-8') ?></span>
+                                                                        <span class="estado <?= strtolower($subareaGrupo['estado']) ?>"><?= htmlspecialchars($subareaGrupo['estado'], ENT_QUOTES, 'UTF-8') ?></span>
+                                                                        <a class="boton-tabla editar" href="<?= htmlspecialchars(urlContextoListado('areas', ['editar'=>(int)$area['id_area']]), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars('Editar subárea ' . $subareaGrupo['nombre'], ENT_QUOTES, 'UTF-8') ?>">Editar</a>
+                                                                    </li>
+                                                                <?php endforeach; ?>
+                                                            </ul>
+                                                        </details>
+                                                    <?php else: ?>
+                                                        <small class="sin-subareas">Sin subáreas</small>
+                                                    <?php endif; ?>
+                                                </td>
                                             
                                                 <td>
                                                     <span class="estado <?= strtolower($area['estado']) ?>">

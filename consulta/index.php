@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $consulta = $conexion->prepare(
             'SELECT u.id_usuario, u.cedula, u.nombre, u.apellido, a.nombre AS area, u.estado
              FROM usuarios AS u
-             INNER JOIN areas AS a ON a.id_area = u.id_area
+             INNER JOIN areas_catalogo AS a ON a.id_area = u.id_area
              WHERE u.cedula = :cedula
              LIMIT 1'
         );
@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                  FROM producto_asignaciones pa
                  INNER JOIN productos p ON p.id_producto = pa.id_producto
                  LEFT JOIN categorias c ON c.id_categoria = p.id_categoria
-                 LEFT JOIN areas a ON a.id_area = p.id_area
+                 LEFT JOIN areas_catalogo a ON a.id_area = p.id_area
                  LEFT JOIN producto_codigos pc ON pc.producto_vigente = p.id_producto
                  LEFT JOIN codigos_inventario ci ON ci.id_codigo = pc.id_codigo
                  WHERE pa.id_usuario = :usuario AND pa.fecha_devolucion IS NULL

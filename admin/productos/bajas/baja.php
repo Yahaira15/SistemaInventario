@@ -43,7 +43,7 @@ $consultaDetalle = $conexion->prepare(
          LIMIT 1) AS ultimo_responsable
      FROM productos p
      LEFT JOIN categorias c ON c.id_categoria = p.id_categoria
-     LEFT JOIN areas a ON a.id_area = p.id_area
+     LEFT JOIN areas_catalogo a ON a.id_area = p.id_area
      WHERE p.id_producto = ?'
 );
 $consultaDetalle->execute([$id]);

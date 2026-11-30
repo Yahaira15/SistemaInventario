@@ -306,7 +306,7 @@ function prepararConsultaProductos(
    $desde = ' 
         FROM productos p
         JOIN categorias c ON c.id_categoria = p.id_categoria
-        JOIN areas a ON a.id_area = p.id_area
+        JOIN areas_catalogo a ON a.id_area = p.id_area
         LEFT JOIN producto_codigos pc ON pc.producto_vigente = p.id_producto
         LEFT JOIN codigos_inventario ci ON ci.id_codigo = pc.id_codigo
     ';

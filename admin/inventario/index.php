@@ -24,7 +24,7 @@ unset($filtrosExportacion['pagina']);
 $urlExportacion = '/sistemaInventario/administracion/inventario/exportable?'
     . http_build_query($filtrosExportacion);
 $categorias = $conexion->query('SELECT id_categoria,nombre FROM categorias ORDER BY nombre')->fetchAll();
-$areas = $conexion->query('SELECT id_area,nombre FROM areas ORDER BY nombre')->fetchAll();
+$areas = $conexion->query('SELECT id_area,nombre FROM areas_catalogo ORDER BY nombre')->fetchAll();
 $tokenResultado = $_GET['resultado'] ?? null;
 $resultado = consultarResultadoInventario($tokenResultado);
 $exito = $resultado['exito'] ?? '';

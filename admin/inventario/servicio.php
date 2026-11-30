@@ -77,7 +77,7 @@ function consultarInventario(
         }
     }
     $desde = ' FROM productos p JOIN categorias c ON c.id_categoria=p.id_categoria
-        JOIN areas a ON a.id_area=p.id_area
+        JOIN areas_catalogo a ON a.id_area=p.id_area
         LEFT JOIN producto_codigos pc ON pc.producto_vigente=p.id_producto
         LEFT JOIN codigos_inventario ci ON ci.id_codigo=pc.id_codigo';
     $condiciones = ['p.estado = "ACTIVO"'];
@@ -118,7 +118,8 @@ function consultarInventario(
 
     foreach (['area' => 'p.id_area'] as $clave => $columna) {
         if ($f[$clave]) {
-            $condiciones[] = "$columna = ?";
+            $condiciones[] = "($columna = ? OR a.id_area_padre = ?)";
+            $valores[] = $f[$clave];
             $valores[] = $f[$clave];
         }
     }
@@ -295,7 +296,7 @@ function modificarAsignacionInventario(
                 AS area_estado, c.estado 
                 AS categoria_estado
                 FROM productos p 
-                JOIN areas a 
+                JOIN areas_catalogo a 
                     ON a.id_area = p.id_area
                 JOIN categorias c 
                     ON c.id_categoria = p.id_categoria
@@ -436,7 +437,7 @@ function consultarDatosAsignacion(
             ON p.id_producto = pa.id_producto
          INNER JOIN usuarios AS u
             ON u.id_usuario = pa.id_usuario
-         INNER JOIN areas AS a
+         INNER JOIN areas_catalogo AS a
             ON a.id_area = p.id_area
          LEFT JOIN producto_codigos pc ON pc.producto_vigente = p.id_producto
          LEFT JOIN codigos_inventario ci ON ci.id_codigo = pc.id_codigo

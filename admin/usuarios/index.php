@@ -66,7 +66,7 @@ if ($idEditar !== null && $idEditar !== false) {
         'SELECT u.id_usuario, u.cedula, u.nombre, u.apellido,
              u.correo, u.id_area, a.nombre AS area, u.rol, u.estado
          FROM usuarios AS u
-         INNER JOIN areas AS a ON a.id_area = u.id_area
+         INNER JOIN areas_catalogo AS a ON a.id_area = u.id_area
          WHERE u.id_usuario = :id_usuario
          LIMIT 1'
     );
@@ -114,7 +114,7 @@ if (!in_array($rolFiltro, ['', 'FUNCIONARIO', 'ADMINISTRADOR'], true)) {
 // Obtiene de la tabla de áreas las opciones del formulario y del filtro.
 $consultaAreasFormulario = $conexion->prepare(
     'SELECT id_area, nombre
-     FROM areas
+     FROM areas_catalogo
      WHERE estado = "ACTIVO"
         OR id_area = :area_actual
      ORDER BY nombre ASC'
@@ -126,7 +126,7 @@ $areasFormulario = $consultaAreasFormulario->fetchAll();
 
 $consultaAreasDisponibles = $conexion->query(
     'SELECT id_area, nombre
-     FROM areas
+     FROM areas_catalogo
      ORDER BY nombre ASC'
 );
 $areasDisponibles = $consultaAreasDisponibles->fetchAll();
@@ -164,8 +164,9 @@ if ($buscar !== '') {
 }
 
 if ($areaFiltro !== null) {
-    $condiciones[] = 'u.id_area = :filtro_area';
+    $condiciones[] = '(u.id_area = :filtro_area OR a.id_area_padre = :filtro_subareas)';
     $parametros['filtro_area'] = $areaFiltro;
+    $parametros['filtro_subareas'] = $areaFiltro;
 }
 
 if ($estadoFiltro !== '') {
@@ -187,7 +188,7 @@ if ($condiciones !== []) {
 $sqlTotal = '
     SELECT COUNT(*)
     FROM usuarios AS u
-    INNER JOIN areas AS a ON a.id_area = u.id_area
+    INNER JOIN areas_catalogo AS a ON a.id_area = u.id_area
 ' . $whereSql;
 
 $consultaTotal = $conexion->prepare($sqlTotal);
@@ -207,7 +208,7 @@ $sqlUsuarios = '
     SELECT u.id_usuario, u.cedula, u.nombre,
            u.apellido, u.correo, a.nombre AS area, u.rol, u.estado
     FROM usuarios AS u
-    INNER JOIN areas AS a ON a.id_area = u.id_area
+    INNER JOIN areas_catalogo AS a ON a.id_area = u.id_area
 ' . $whereSql . '
     ORDER BY u.fecha_actualizacion DESC, u.id_usuario DESC
     LIMIT :limite OFFSET :offset
@@ -340,10 +341,10 @@ if ($rolFiltro !== '') {
                                     </div>
 
                                     <div class="campo-formulario campo-correo">
-                                        <label for="correo">Correo</label>
-                                        <input type="email" name="correo" id="correo" minlength="1" maxlength="255"
+                                        <label for="correo">Correo (opcional)</label>
+                                        <input type="email" name="correo" id="correo" maxlength="255"
                                         value="<?= htmlspecialchars($datosFormulario['correo'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                                        required>
+                                        >
                                     </div>
                                 </div>
 
@@ -580,7 +581,7 @@ if ($rolFiltro !== '') {
                                                 data-nombre-usuario="<?= htmlspecialchars(trim($usuario['nombre'] . ' ' . $usuario['apellido']), ENT_QUOTES, 'UTF-8') ?>"
                                                 aria-describedby="vista-foto-usuario"><?= htmlspecialchars($usuario['nombre'], ENT_QUOTES, 'UTF-8') ?></td>
                                             <td><?= htmlspecialchars($usuario['apellido'], ENT_QUOTES, 'UTF-8') ?></td>
-                                            <td><?= htmlspecialchars($usuario['correo'], ENT_QUOTES, 'UTF-8') ?></td>
+                                            <td><?= htmlspecialchars($usuario['correo'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
                                             <td><?= htmlspecialchars($usuario['area'], ENT_QUOTES, 'UTF-8') ?></td>
                                             <td>
                                                 <span class="estado" <?= strtolower($usuario['rol']) ?>>

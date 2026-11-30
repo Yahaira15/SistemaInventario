@@ -160,7 +160,6 @@ if ($accion === 'crear' || $accion === 'actualizar') {
         || mb_strlen($nombre) > 80
         || $apellido === ''
         || mb_strlen($apellido) > 80
-        || $correo === ''
         || mb_strlen($correo) > 255
         || !$idArea
         || !in_array($rol, ['FUNCIONARIO', 'ADMINISTRADOR'], true)
@@ -172,7 +171,7 @@ if ($accion === 'crear' || $accion === 'actualizar') {
     }
 
     // FILTER_VALIDATE_EMAIL comprueba la estructura del correo en el servidor.
-    if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+    if ($correo !== '' && !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
         $_SESSION['mensajeError'] = 'Debes ingresar un correo válido.';
         volverAUsuarios();
     }
@@ -363,7 +362,7 @@ if ($accion === 'crear' || $accion === 'actualizar') {
                 'cedula' => $cedula,
                 'nombre' => $nombre,
                 'apellido' => $apellido,
-                'correo' => $correo,
+                'correo' => $correo === '' ? null : $correo,
                 'id_area' => $idArea,
                 'rol' => $rol,
             ]);
@@ -387,7 +386,7 @@ if ($accion === 'crear' || $accion === 'actualizar') {
                 'cedula' => $cedula,
                 'nombre' => $nombre,
                 'apellido' => $apellido,
-                'correo' => $correo,
+                'correo' => $correo === '' ? null : $correo,
                 'id_area' => $idArea,
                 'rol' => $rol,
                 'estado' => $estado,

@@ -55,7 +55,7 @@ function consultarListadoBajas (PDO $conexion, array $filtros, bool $exportar = 
     $desde = '
         FROM productos p
         JOIN categorias c ON c.id_categoria = p.id_categoria
-        JOIN areas a ON a.id_area = p.id_area  
+        JOIN areas_catalogo a ON a.id_area = p.id_area  
         LEFT JOIN inventario_movimientos m
             ON m.id_movimiento = (
                 SELECT MAX(m2.id_movimiento)
@@ -98,7 +98,8 @@ function consultarListadoBajas (PDO $conexion, array $filtros, bool $exportar = 
     }
 
     if ($filtros['area'] > 0) {
-        $condiciones[] = 'p.id_area = ?';
+        $condiciones[] = '(p.id_area = ? OR a.id_area_padre = ?)';
+        $valores[] = $filtros['area'];
         $valores[] = $filtros['area'];
     }
 

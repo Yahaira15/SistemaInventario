@@ -7,7 +7,7 @@ require_once __DIR__ . '/servicio.php';
 function consultarRegistroAuditoria(PDO $db, string $entidad, ?int $id): ?array
 {
     $definiciones = [
-        'areas' => ['id_area', 'nombre, estado'],
+        'areas' => ['id_area', 'nombre, estado, id_area_padre'],
         'categorias' => ['id_categoria', 'nombre, descripcion, prefijo_codigo, estado'],
         'usuarios' => ['id_usuario', 'cedula, nombre, apellido, correo, id_area, rol, estado'],
         'atributos' => ['id_atributo', 'nombre, descripcion, tipo_dato, unidad, longitud_maxima, valor_minimo, valor_maximo, decimales, estado'],

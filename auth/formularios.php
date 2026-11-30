@@ -13,7 +13,7 @@ function configuracionFormulario(string $modulo): array
                 'id_categoria', 'id_codigo', 'generar_codigo', 'token_creacion', 'descripcion', 'id_area', 'estado', 'version', 'atributos', 'unidades_producto'
             ]
         ],
-        'areas' => ['id_area', ['nombre', 'estado']],
+        'areas' => ['id_area', ['nombre', 'estado', 'subareas']],
         'categorias' => ['id_categoria', ['nombre', 'descripcion', 'estado', 'prefijo_codigo']],
         'usuarios' => ['id_usuario', ['cedula', 'nombre', 'apellido', 'correo', 'id_area', 'rol', 'estado']],
         'atributos' => ['id_atributo', ['nombre', 'descripcion', 'tipoDato', 'longitud_maxima', 'estado', 'opciones', 'unidades']],
@@ -30,9 +30,15 @@ function urlRetornoFormulario(string $modulo, string $ruta, array $contexto = []
         [$campoId, $campos] = configuracionFormulario($modulo);
         $datos = [];
         foreach ($campos as $campo) {
-            $valor = $_POST[$campo] ?? null;
+            $valor = $_POST[$campo] ?? (($modulo === 'areas' && $campo === 'subareas') ? [] : null);
             if (is_scalar($valor)) {
                 $datos[$campo] = (string) $valor;
+            } elseif ($modulo === 'areas' && $campo === 'subareas' && is_array($valor)) {
+                $datos[$campo] = [];
+                foreach ($valor as $fila) {
+                    if (!is_array($fila)) continue;
+                    $datos[$campo][] = array_filter(array_intersect_key($fila, array_flip(['id', 'nombre', 'estado'])), 'is_scalar');
+                }
             } elseif (in_array($campo, ['opciones', 'unidades'], true) && is_array($valor)) {
                 $datos[$campo] = array_values(array_filter($valor, 'is_scalar'));
             } elseif (in_array($campo, ['atributos', 'unidades_producto'], true) && is_array($valor)) {

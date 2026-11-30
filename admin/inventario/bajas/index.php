@@ -37,7 +37,7 @@ $categorias = $conexion->query(
 
 $areas = $conexion->query(
     'SELECT id_area, nombre
-     FROM areas
+     FROM areas_catalogo
      ORDER BY nombre'
 )->fetchAll(PDO::FETCH_ASSOC);
 

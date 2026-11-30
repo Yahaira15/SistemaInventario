@@ -1,0 +1,10 @@
+.grupo-subareas { min-width: 0; }
+.grupo-subareas .fila-subarea { margin-bottom: 4px; }
+.grupo-subareas .boton.opciones { align-self: flex-start; }
+.subareas-desplegables { margin-top: 8px; min-width: 220px; }
+.subareas-desplegables summary { cursor: pointer; color: #334155; width: fit-content; padding: 5px 8px; border-radius: 6px; background: #f1f5f9; }
+.subareas-desplegables summary:focus-visible { outline: 2px solid #334155; outline-offset: 3px; }
+.subareas-desplegables ul { list-style: none; padding: 0 0 0 12px; margin: 10px 0 0 6px; border-left: 2px solid #d8dee7; }
+.subareas-desplegables li { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px; }
+.subareas-desplegables li > span:first-child { flex: 1; min-width: 110px; }
+.sin-subareas { display: block; margin-top: 6px; color: #64748b; }
