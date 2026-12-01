@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 $modulosAuditoria = [
+    'CAJAS' => 'Cajas de herramientas',
     'INVENTARIO' => 'Inventario',
     'PRODUCTOS' => 'Productos',
     'USUARIOS' => 'Usuarios',

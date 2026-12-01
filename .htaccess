@@ -62,6 +62,8 @@ RewriteRule ^administracion/inventario/bajas/exportable/?$ admin/inventario/baja
 
 # MÓDULO DE INVENTARIO Y SUS PROCESOS
 RewriteRule ^administracion/inventario/?$ admin/inventario/index.php [L,QSA]
+RewriteRule ^administracion/cajas/?$ admin/cajas/index.php [L,QSA]
+RewriteRule ^administracion/cajas/procesar/?$ admin/cajas/procesar.php [L,QSA]
 RewriteRule ^administracion/inventario/procesar/?$ admin/inventario/procesar.php [L,QSA]
 RewriteRule ^administracion/inventario/exportable/?$ admin/inventario/exportar.php [L,QSA]
 
