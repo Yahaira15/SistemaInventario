@@ -79,7 +79,7 @@ if ($idEditar !== null && $idEditar !== false) {
 // Recibe la busqueda, los filtros y la página solicitada
 $buscar = trim(textoEntrada($_GET, 'buscar'));
 $estadoFiltro = strtoupper(trim(textoEntrada($_GET, 'estado')));
-$porPagina = 6;
+$porPagina = 15;
 $paginaActual = filter_input(
     INPUT_GET,
     'pagina',

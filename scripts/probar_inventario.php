@@ -46,6 +46,8 @@ $db->exec("INSERT INTO categorias (id_categoria,nombre) VALUES (1,'Computadores'
     INSERT INTO usuarios VALUES (1,'Ana','Uno','ACTIVO','123456'),(2,'Luis','Dos','ACTIVO','654321'),(3,'Usuario','Inactivo','INACTIVO','999999');
     INSERT INTO producto_codigos VALUES (1,1,1,NULL); INSERT INTO codigos_inventario VALUES (1,'PC001')");
 $db->exec('ALTER TABLE usuarios ADD rol VARCHAR(20) NOT NULL DEFAULT "FUNCIONARIO"');
+$db->exec('CREATE TEMPORARY TABLE areas_catalogo AS SELECT areas.*, CAST(NULL AS SIGNED) AS id_area_padre FROM areas');
+$db->exec('CREATE TEMPORARY TABLE caja_productos (producto_vigente INT)');
 $db->exec('UPDATE usuarios SET rol="ADMINISTRADOR" WHERE id_usuario=1');
 comprobarInventario((int)$db->query('SELECT disponible FROM productos WHERE id_producto=1')->fetchColumn() === 1, 'Producto nuevo disponible');
 foreach (['Ana', 'Uno', '1234'] as $texto) {

@@ -35,6 +35,9 @@ function darDeBajaProducto(PDO $conexion, int $id, int $version, ?string $fecha,
         if ($producto['estado'] !== 'ACTIVO') {
             throw new DomainException('El equipo ya está dado de baja.');
         }
+        $q=$conexion->prepare('SELECT 1 FROM caja_productos WHERE producto_vigente=?');
+        $q->execute([$id]);
+        if ($q->fetchColumn()) throw new DomainException('Retira el producto de su caja antes de darlo de baja.');
         if ((int)$producto['version'] !== $version) {
             throw new DomainException('El equipo cambió. Revisa sus datos antes de confirmar la baja.');
         }

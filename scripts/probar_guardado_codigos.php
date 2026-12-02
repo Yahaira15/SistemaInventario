@@ -28,6 +28,8 @@ if ($c->query("SHOW COLUMNS FROM productos LIKE 'codigo'")->fetch()) {
 }
 $c->exec("INSERT INTO categorias (id_categoria,nombre,descripcion,prefijo_codigo,estado) VALUES (1,'Equipos','Prueba','TEST-PC','ACTIVO'),(2,'Sillas','Prueba','TEST-SE','ACTIVO'),(3,'Sin prefijo','Prueba','','ACTIVO')");
 $c->exec("INSERT INTO areas (id_area,nombre,estado) VALUES (1,'Oficina','ACTIVO')");
+$c->exec('CREATE TEMPORARY TABLE areas_catalogo AS SELECT * FROM areas');
+$c->exec('CREATE TEMPORARY TABLE caja_productos (producto_vigente INT)');
 function verificar(bool $ok, string $mensaje): void
 {
     if (!$ok) {

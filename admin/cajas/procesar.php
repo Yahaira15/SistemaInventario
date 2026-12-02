@@ -10,20 +10,31 @@ $csrf = $_POST['csrf_token'] ?? null;
 if (!is_string($csrf) || empty($_SESSION['csrf_cajas']) || !hash_equals($_SESSION['csrf_cajas'], $csrf)) {
     http_response_code(403); exit('Solicitud no válida.');
 }
-if (($_POST['accion'] ?? null) !== 'crear') { http_response_code(400); exit('Acción no válida.'); }
+$accion=$_POST['accion']??null;
+if (!in_array($accion,['crear','actualizar'],true)) { http_response_code(400); exit('Acción no válida.'); }
 unset($_SESSION['caja_error'], $_SESSION['caja_exito']);
 // Conserva los datos en caso de validación o fallo de conexión.
-$_SESSION['caja_formulario'] = array_intersect_key($_POST, array_flip(['descripcion','ubicacion','token_creacion']));
+$_SESSION['caja_formulario'] = array_intersect_key($_POST, array_flip(['descripcion','id_area','token_creacion','id_caja','revision']));
 try {
     $conexion = require __DIR__ . '/../../config/conexion.php';
-    $caja = crearCaja($conexion, $_POST, (int)$_SESSION['administrador_id']);
-    $_SESSION['caja_exito'] = 'Caja ' . $caja['codigo'] . ' registrada correctamente.';
+    if ($accion==='crear') {
+        $caja = crearCaja($conexion, $_POST, (int)$_SESSION['administrador_id']);
+        $_SESSION['caja_exito'] = 'Caja ' . $caja['codigo'] . ' registrada correctamente.';
+    } else {
+        editarCaja($conexion,$_POST,(int)$_SESSION['administrador_id']);
+        $_SESSION['caja_exito']='Caja actualizada correctamente.';
+    }
     unset($_SESSION['caja_formulario']);
 } catch (DomainException $e) {
     $_SESSION['caja_error'] = $e->getMessage();
 } catch (Throwable $e) {
     error_log('Error al crear caja: ' . $e->getMessage());
-    $_SESSION['caja_error'] = 'No fue posible crear la caja. Conservamos tus datos; intenta nuevamente.';
+    $_SESSION['caja_error'] = 'No fue posible guardar la caja. Intenta nuevamente.';
 }
-header('Location: /sistemaInventario/administracion/cajas' . (isset($_SESSION['caja_error']) ? '?crear=1' : ''));
+$retorno='';
+if (isset($_SESSION['caja_error'])) {
+    $id=filter_var($_POST['id_caja']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+    $retorno=$accion==='actualizar' && $id ? '?editar='.$id : '?crear=1';
+}
+header('Location: /sistemaInventario/administracion/cajas' . $retorno);
 exit;

@@ -290,6 +290,9 @@ function modificarAsignacionInventario(
         }
         
         if ($accion === 'asignar') {
+            $q=$db->prepare('SELECT 1 FROM caja_productos WHERE producto_vigente=?');
+            $q->execute([$producto]);
+            if ($q->fetchColumn()) throw new DomainException('El producto pertenece a una caja. Retíralo de la caja antes de asignarlo individualmente.');
             // Comparte bloqueos con la desactivación de áreas y categorías.
             $q = $db->prepare(
                 'SELECT a.estado 
